@@ -104,4 +104,5 @@ artwork in the app is original.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The bundled fonts (Cinzel, IM FELL English, Inter, Oswald) are under the SIL Open Font
+License; their license files are in `src/ui/fonts`.
