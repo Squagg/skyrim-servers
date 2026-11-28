@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skyrim Servers</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; script-src 'self'">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="titlebar">
+  <div class="brand">
+    <img src="../assets/icon.png" alt="">
+    <span>Skyrim Servers</span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-view="servers" id="tabServers">Servers</button>
+    <button class="tab" role="tab" data-view="launchers" id="tabLaunchers">Launchers</button>
+  </nav>
+  <div class="tb-buttons">
+    <button id="btnMin" title="Minimize" aria-label="Minimize"><svg viewBox="0 0 12 12"><path d="M2 6.5h8"/></svg></button>
+    <button id="btnClose" class="close" title="Close" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+  </div>
+</header>
+
+<main class="view" id="viewServers">
+  <div class="panels" id="panels"></div>
+  <div class="empty" id="empty">
+    <h2>No servers picked yet</h2>
+    <p>Open the Launchers tab and turn on the servers you play.</p>
+    <button class="btn primary" id="goLaunchers">Pick servers</button>
+  </div>
+</main>
+
+<main class="view" id="viewLaunchers" hidden>
+  <div class="l-wrap">
+    <div class="l-head">
+      <div>
+        <h2>Launchers</h2>
+        <p id="lIntro">Turn on the servers you play. Each one gets its own Skyrim folder and load order, and Vortex servers get their own Vortex, so they never break each other.</p>
+      </div>
+      <div class="l-actions">
+        <label class="check" title="Link the large game archives instead of copying them when the new folder is on the same drive as Steam's Skyrim. Saves around 13 GB per server.">
+          <input type="checkbox" id="hardlink"><span>Save disk space</span>
+        </label>
+        <button class="btn primary big" id="autoSetup">Set up selected servers</button>
+      </div>
+    </div>
+    <div class="cards" id="cards"></div>
+  </div>
+</main>
+
+<footer class="footer">
+  <span id="footLeft"></span>
+  <span class="foot-right">
+    <button class="link" id="openRepo">GitHub</button>
+    <button class="link" id="openLog">View log</button>
+  </span>
+</footer>
+
+<div class="modal-back" id="modal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h2 id="mTitle"></h2>
+    <p id="mText"></p>
+    <ul class="report" id="mReport" hidden></ul>
+    <div class="m-buttons" id="mButtons"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

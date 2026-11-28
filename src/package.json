@@ -1,0 +1,9 @@
+{
+  "name": "skyrim-servers",
+  "productName": "Skyrim Servers",
+  "version": "2.0.0",
+  "description": "Keeps Skyrim multiplayer RP servers in separate Skyrim installs so they never break each other",
+  "main": "main.js",
+  "author": "Squagg",
+  "license": "MIT"
+}

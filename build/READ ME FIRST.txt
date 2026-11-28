@@ -1,0 +1,30 @@
+Skyrim Servers
+https://github.com/Squagg/skyrim-servers
+
+Keeps Skyrim multiplayer RP servers (Daedric Online, Greymarch Online, Keizaal Online,
+Mereth Roleplay) in separate Skyrim installs, so switching between them never breaks one.
+
+SETUP
+1. Extract this whole folder somewhere permanent, outside your Skyrim folder
+   (for example C:\Games\Skyrim Servers). Keep the files together.
+2. Close Skyrim, Vortex and the server launchers.
+3. Run "Skyrim Servers.exe" inside the "Skyrim Servers" folder.
+   Windows may show a SmartScreen warning because the app is not code-signed:
+   click "More info", then "Run anyway".
+4. In the Launchers tab, turn on the servers you play and press
+   "Set up selected servers". The app finds your Steam Skyrim, the launchers and Vortex,
+   creates a clean Skyrim folder for each extra server, and sets up a separate Vortex for
+   each extra Vortex server.
+5. Do the few steps it lists at the end (usually: point each launcher, and each separate
+   Vortex, at that server's Skyrim folder). The app reminds you again when you first use them.
+
+EVERY DAY
+- Switch servers with the PLAY buttons in Skyrim Servers.
+- Open Vortex with the VORTEX buttons in Skyrim Servers, never directly.
+  They open the right Vortex and swap the load order for you.
+- A red line means something landed in the wrong Skyrim folder; it says what to do.
+
+Settings and a log are kept in %APPDATA%\Skyrim Servers ("View log" in the app).
+
+Skyrim Servers is a fan-made tool. It is not affiliated with Bethesda, Nexus Mods,
+or any of the servers it supports.

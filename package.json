@@ -1,0 +1,18 @@
+{
+  "name": "skyrim-servers",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Keeps Skyrim multiplayer RP servers in separate Skyrim installs so they never break each other",
+  "license": "MIT",
+  "author": "Squagg",
+  "repository": "github:Squagg/skyrim-servers",
+  "scripts": {
+    "start": "electron src",
+    "build": "node build/build.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "18.3.6",
+    "electron": "33.4.11",
+    "resedit": "2.0.3"
+  }
+}
