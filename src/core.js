@@ -517,7 +517,7 @@ function modsDetail(id, game) {
   // A separate-Vortex server's staging folder lives under its own data folder; anything else that
   // deployed here belongs to another server.
   const ownerOf = (stagingPath) => {
-    for (const o of enabled()) if (usesOwnVortex(o) && srv(o).vortexData && under(stagingPath, srv(o).vortexData)) return o;
+    for (const o of enabled()) if (usesOwnVortex(o) && under(stagingPath, srv(o).vortexData || defaultVortexData(o))) return o;
     return vortexOwner();
   };
   if (stg) {
@@ -527,10 +527,11 @@ function modsDetail(id, game) {
   if (CATALOG[id].mods === 'vortex') {
     const files = [mf, path.join(game, 'vortex.deployment.dinput.json')].filter(isFile);
     if (!files.length) {
-      if (usesOwnVortex(id) && srv(id).vortexData) {
-        const knows = vortexKnowsPath(srv(id).vortexData, game);
+      if (usesOwnVortex(id)) {
+        const data = srv(id).vortexData || defaultVortexData(id);
+        const knows = vortexKnowsPath(data, game);
         const steamGame = srv(steamOwner()).game;
-        if (knows === false && vortexKnowsPath(srv(id).vortexData, steamGame)) {
+        if (knows === false && vortexKnowsPath(data, steamGame)) {
           return { text: 'Its Vortex is still set to the Steam Skyrim', level: 'bad' };
         }
       }

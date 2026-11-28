@@ -17,8 +17,8 @@ module.exports = {
   Daedric: {
     title: 'Daedric Online',
     mods: 'vortex',
-    launcher: ['Programs\\Daedric Online'],
-    procs: ['daedric online.exe'],
+    launcher: ['Daedric Online', 'Programs\\Daedric Online'],
+    procs: ['daedric online', 'daedric-online'],
     configDirs: ['Daedric Online', 'DaedricOnline'],
     folderHint: 'In the Daedric launcher\'s Settings, set the Skyrim folder to this path before letting it install anything.',
   },
