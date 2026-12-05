@@ -285,6 +285,35 @@ h1 { margin-top: 10px; line-height: 1; }
 .keizaal .gear, .keizaal .vortex-btn { border-radius: 18px; border-color: rgba(255,255,255,.16); color: #ece6d6; background: rgba(10,13,12,.55); }
 .keizaal .gear:hover { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.4); }
 
+/* ---------------------------------------------------------------- Singleplayer */
+.tb-buttons button.solo-toggle { width: auto; padding: 0 14px; display: flex; align-items: center; gap: 9px; margin-right: 6px;
+  font-family: Oswald; font-weight: 500; font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; }
+.solo-toggle .sw { width: 26px; height: 14px; border-radius: 7px; background: rgba(255,255,255,.14); position: relative; transition: background .2s; }
+.solo-toggle .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: #cfcbd6; transition: transform .2s, background .2s; }
+.solo-toggle.on { color: #fff; }
+.solo-toggle.on .sw { background: #6f8fb3; }
+.solo-toggle.on .sw::after { transform: translateX(12px); background: #fff; }
+.tb-buttons button.solo-toggle:disabled { opacity: .5; cursor: default; }
+
+.solo { background: linear-gradient(180deg, #1c2430 0%, #2b3646 40%, #1a212b 72%, #0c1015 100%); color: #d5dde7; }
+.solo .art::before { content: ''; position: absolute; inset: 0; background: radial-gradient(70% 40% at 60% 8%, rgba(214,228,245,.18), transparent 70%); }
+.solo .kicker { color: #9fb3c9; }
+.solo h1 { font-family: Cinzel; font-weight: 700; font-size: 38px; letter-spacing: .08em; color: #eef3f9; white-space: nowrap;
+  text-shadow: 0 2px 0 rgba(0,0,0,.4), 0 0 26px rgba(190,215,240,.25); }
+.solo .badge { background: #dbe5f0; color: #121a24; }
+.solo .rule { background: linear-gradient(90deg, #8aa2bd, rgba(138,162,189,0)); }
+.solo .bar i { background: linear-gradient(90deg, #5d7898, #dbe5f0); }
+.solo .play {
+  background: linear-gradient(180deg, #e9eff6, #b7c6d7);
+  color: #18212c; font-family: Cinzel; font-weight: 700; font-size: 22px; letter-spacing: .4em;
+  box-shadow: 0 10px 30px rgba(170,200,235,.2), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.solo .gear, .solo .vortex-btn { border-color: rgba(219,229,240,.3); color: #dbe5f0; background: rgba(12,16,22,.5); }
+.solo .gear:hover, .solo .vortex-btn:hover { background: rgba(219,229,240,.1); border-color: #dbe5f0; }
+.flake { position: absolute; top: -10px; width: var(--s, 3px); height: var(--s, 3px); border-radius: 50%; background: rgba(240,246,255,.8);
+  animation: fall linear infinite; }
+@keyframes fall { from { transform: translate(0, 0); opacity: 0; } 10% { opacity: .9; } to { transform: translate(var(--dx, 20px), 700px); opacity: 0; } }
+
 /* ---------------------------------------------------------------- panel sizes */
 .panels[data-n="3"] .content { padding: 32px 32px 28px; }
 .panels[data-n="4"] .content { padding: 30px 24px 24px; }

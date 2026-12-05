@@ -8,9 +8,22 @@ const UI = {
   Greymarch: { cls: 'greymarch', html: 'Greymarch <em>Online</em>', sub: 'Greymarch Launcher  ·  Mods by Vortex', fx: 'mist' },
   Keizaal: { cls: 'keizaal', sub: 'Keizaal Launcher  ·  Mods by its launcher', fx: 'fire' },
   Mereth: { cls: 'mereth', sub: 'BStarRP SkyMP Launcher  ·  Mods by its launcher', fx: 'mist' },
+  Singleplayer: { cls: 'solo', sub: 'Plain Skyrim, away from your servers  ·  Your own mods by Vortex', fx: 'snow', kicker: 'OFFLINE' },
 };
+const SP = 'Singleplayer';
 
 const ART = {
+  Singleplayer: `
+    <svg viewBox="0 0 540 420" preserveAspectRatio="xMidYMax slice">
+      <defs><linearGradient id="spRock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5566"/><stop offset="1" stop-color="#1a2029"/></linearGradient></defs>
+      <g transform="translate(0 165)">
+      <path d="M0 260l70-60 40 20 60-70 40 30 80-110 70 90 40-30 70 80 70-40V420H0z" fill="#3b4656" opacity=".85"/>
+      <path d="M290 70l-50 70 20-6 16 22 14-30 20 24 16-10z" fill="#e8eef5" opacity=".75"/>
+      <path d="M0 320l100-70 60 24 90-80 80 70 70-36 140 70V420H0z" fill="url(#spRock)"/>
+      <path d="M250 194l-30 30 16-4 10 14 10-20 14 14 10-8z" fill="#dfe7f0" opacity=".6"/>
+      <path d="M0 420v-60q120-26 270-10t270-12v82z" fill="#141920"/>
+      </g>
+    </svg>`,
   Daedric: `
     <svg viewBox="0 0 540 300" preserveAspectRatio="xMidYMax slice">
       <defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24112f"/><stop offset="1" stop-color="#0b0610"/></linearGradient></defs>
@@ -108,6 +121,18 @@ function addFx(art, fx) {
       e.style.setProperty('--dx', `${(Math.random() * 60 - 30).toFixed(0)}px`);
       art.appendChild(e);
     }
+  } else if (fx === 'snow') {
+    for (let i = 0; i < 40; i++) {
+      const f = document.createElement('i');
+      f.className = 'flake';
+      f.style.left = `${Math.random() * 100}%`;
+      f.style.animationDuration = `${9 + Math.random() * 9}s`;
+      f.style.animationDelay = `${-Math.random() * 18}s`;
+      f.style.setProperty('--dx', `${(Math.random() * 80 - 40).toFixed(0)}px`);
+      f.style.setProperty('--s', `${(1.5 + Math.random() * 2.5).toFixed(1)}px`);
+      art.appendChild(f);
+    }
+    art.appendChild(mist(70, -10, 70));
   } else if (fx === 'fire') {
     for (let i = 0; i < 8; i++) {
       const e = document.createElement('i');
@@ -136,26 +161,27 @@ function buildPanels() {
   const root = document.getElementById('panels');
   root.innerHTML = '';
   for (const k of Object.keys(els)) delete els[k];
-  const list = state.enabled;
+  const list = panelList();
   root.dataset.n = String(list.length);
   document.getElementById('empty').hidden = list.length > 0;
   root.hidden = list.length === 0;
   for (const id of list) {
     const u = UI[id] || { cls: 'mereth', sub: '' };
     const vortex = state.catalog[id].mods === 'vortex';
+    const solo = id === SP;
     const p = el(`
       <section class="panel ${u.cls}" data-server="${id}">
         <div class="art">${ART[id] || ART.Mereth}</div>
         <div class="content">
-          <div class="top"><span class="kicker">SERVER</span><span class="badge">ACTIVE PROFILE</span></div>
+          <div class="top"><span class="kicker">${u.kicker || 'SERVER'}</span><span class="badge">ACTIVE PROFILE</span></div>
           <h1>${u.html || esc(titleOf(id))}</h1>
           <p class="sub">${esc(u.sub)}</p>
           <div class="rule"></div>
           <dl class="rows">
             <div class="row" data-k="game"><dt>Skyrim</dt><dd><i class="dot"></i><span></span></dd></div>
-            <div class="row" data-k="launcher"><dt>Launcher</dt><dd><i class="dot"></i><span></span></dd></div>
+            <div class="row" data-k="launcher"><dt>${solo ? 'Starts' : 'Launcher'}</dt><dd><i class="dot"></i><span></span></dd></div>
             <div class="row" data-k="mods"><dt>Mods</dt><dd><i class="dot"></i><span></span></dd></div>
-            <div class="row" data-k="profile"><dt>Load order</dt><dd><i class="dot"></i><span></span></dd></div>
+            <div class="row" data-k="profile"><dt>${solo ? 'Saves' : 'Load order'}</dt><dd><i class="dot"></i><span></span></dd></div>
           </dl>
           <div class="spacer"></div>
           <div class="busy"><div class="busy-label"><span class="b-text"></span><span class="b-pct"></span></div><div class="bar"><i></i></div></div>
@@ -164,7 +190,7 @@ function buildPanels() {
             ${vortex ? `<button class="vortex-btn" title="Open ${esc(titleOf(id))}'s Vortex" aria-label="Open ${esc(titleOf(id))}'s Vortex">${VORTEX_ICON}<span>VORTEX</span></button>` : ''}
             <button class="gear" title="Settings" aria-label="Settings">${GEAR}</button>
             <div class="menu" role="menu">
-              <button data-act="launcher">Change launcher program…</button>
+              ${solo ? '' : '<button data-act="launcher">Change launcher program…</button>'}
               <button data-act="game">Change Skyrim folder…</button>
               <hr>
               <button data-act="open">Open Skyrim folder</button>
@@ -178,7 +204,7 @@ function buildPanels() {
     const play = p.querySelector('.play');
     const gear = p.querySelector('.gear');
     const menu = p.querySelector('.menu');
-    play.addEventListener('click', () => runBusy(id, 'Preparing', bridge.play(id)));
+    play.addEventListener('click', () => runBusy(id, 'Preparing', solo ? bridge.playSolo() : bridge.play(id)));
     p.querySelector('.vortex-btn')?.addEventListener('click', () => runBusy(id, 'Opening Vortex', bridge.openVortex(id)));
     gear.addEventListener('click', (e) => { e.stopPropagation(); closeMenus(menu); menu.classList.toggle('open'); });
     menu.addEventListener('click', async (e) => {
@@ -211,30 +237,44 @@ function setRow(row, text, level, tip) {
   row.querySelector('.dot').className = `dot ${level}`;
 }
 
+const panelList = () => (state.singleplayer ? [SP] : state.enabled);
+
 function renderPanels() {
-  if (built !== state.enabled.join(',')) buildPanels();
+  if (built !== panelList().join(',')) buildPanels();
   const busy = state.busy;
-  for (const id of state.enabled) {
+  for (const id of panelList()) {
     const s = state.servers[id];
     const e = els[id];
     if (!e) continue;
     const isActive = state.active === id;
     e.p.classList.toggle('active', isActive);
 
-    if (s.gameOk) setRow(e.rows.game, s.game + (id === state.steamOwner ? '  (Steam)' : ''), 'ok', s.game);
+    if (id === SP) {
+      if (s.gameOk) setRow(e.rows.game, s.game, 'ok');
+      else setRow(e.rows.game, 'Clean copy made on first Play', 'warn');
+      if (s.launcherOk) setRow(e.rows.launcher, `${s.launcherName} (Steam starts if needed)`, 'ok', s.launcher);
+      else setRow(e.rows.launcher, 'SkyrimSE.exe, or SKSE if you add it', 'warn');
+      if (s.mods) setRow(e.rows.mods, s.mods.text, s.mods.level);
+      else setRow(e.rows.mods, 'None. Plain Skyrim', 'ok');
+      if (isActive) setRow(e.rows.profile, 'Its own load order, INIs and saves (active)', 'ok');
+      else if (s.hasProfile) setRow(e.rows.profile, 'Its own, swapped in on Play', 'ok');
+      else setRow(e.rows.profile, 'Its own, made on first Play', 'warn');
+    } else if (s.gameOk) setRow(e.rows.game, s.game + (id === state.steamOwner ? '  (Steam)' : ''), 'ok', s.game);
     else if (id === state.steamOwner) setRow(e.rows.game, 'Steam Skyrim not found', 'bad');
     else setRow(e.rows.game, 'Created on first Play or setup', 'warn');
 
-    if (s.targetWarn) setRow(e.rows.launcher, s.targetWarn, 'bad');
-    else if (s.launcherOk) setRow(e.rows.launcher, s.launcherName, 'ok', s.launcher);
-    else setRow(e.rows.launcher, 'Not found yet', 'warn', 'Install the launcher, or set it with the gear button');
+    if (id !== SP) {
+      if (s.targetWarn) setRow(e.rows.launcher, s.targetWarn, 'bad');
+      else if (s.launcherOk) setRow(e.rows.launcher, s.launcherName, 'ok', s.launcher);
+      else setRow(e.rows.launcher, 'Not found yet', 'warn', 'Install the launcher, or set it with the gear button');
 
-    if (s.mods) setRow(e.rows.mods, s.mods.text, s.mods.level);
-    else setRow(e.rows.mods, 'Waiting for the Skyrim folder', 'warn');
+      if (s.mods) setRow(e.rows.mods, s.mods.text, s.mods.level);
+      else setRow(e.rows.mods, 'Waiting for the Skyrim folder', 'warn');
 
-    if (isActive) setRow(e.rows.profile, 'Active', 'ok');
-    else if (s.hasProfile) setRow(e.rows.profile, 'Stored, swapped in on Play', 'ok');
-    else setRow(e.rows.profile, 'New one created on first Play', 'warn');
+      if (isActive) setRow(e.rows.profile, 'Active', 'ok');
+      else if (s.hasProfile) setRow(e.rows.profile, 'Stored, swapped in on Play', 'ok');
+      else setRow(e.rows.profile, 'New one created on first Play', 'warn');
+    }
 
     e.play.disabled = !!busy;
     const vb = e.p.querySelector('.vortex-btn'); if (vb) vb.disabled = !!busy;
@@ -257,7 +297,7 @@ function setBusyBar(panel, b) {
 
 function renderLaunchers() {
   const root = document.getElementById('cards');
-  const ids = Object.keys(state.catalog);
+  const ids = Object.keys(state.catalog).filter((x) => x !== SP);
   if (root.dataset.built !== ids.join(',')) {
     root.innerHTML = '';
     for (const id of ids) {
@@ -283,7 +323,7 @@ function renderLaunchers() {
         </article>`);
       c.querySelector('input').addEventListener('change', async (e) => {
         const on = e.target.checked;
-        const list = Object.keys(state.catalog).filter((x) => (x === id ? on : state.enabled.includes(x)));
+        const list = Object.keys(state.catalog).filter((x) => x !== SP).filter((x) => (x === id ? on : state.enabled.includes(x)));
         const r = await act(bridge.setEnabled(list));
         if (r.ok) { state = r.value; render(); }
       });
@@ -332,8 +372,14 @@ function render() {
   document.getElementById('viewLaunchers').hidden = view !== 'launchers';
   renderPanels();
   renderLaunchers();
+  const solo = document.getElementById('soloBtn');
+  solo.classList.toggle('on', state.singleplayer);
+  solo.setAttribute('aria-pressed', String(state.singleplayer));
+  solo.disabled = !!state.busy;
+  solo.title = state.singleplayer ? 'Turn off to bring your servers back' : 'Put your servers away and play plain Skyrim';
   const t = state.active && state.catalog[state.active] ? titleOf(state.active) : null;
-  document.getElementById('footLeft').innerHTML = (t ? `Load order and INIs in use: <b>${esc(t)}</b>` : 'Pick your servers in the Launchers tab') +
+  document.getElementById('footLeft').innerHTML = (state.singleplayer ? 'Singleplayer mode: <b>your servers are put away</b>'
+    : t ? `Load order and INIs in use: <b>${esc(t)}</b>` : 'Pick your servers in the Launchers tab') +
     (state.version ? `<span class="ver">v${esc(state.version)}</span>` : '');
 }
 
@@ -419,6 +465,15 @@ document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () 
 document.getElementById('goLaunchers').addEventListener('click', () => setView('launchers'));
 document.getElementById('autoSetup').addEventListener('click', runSetup);
 document.getElementById('hardlink').addEventListener('change', async (e) => { const r = await act(bridge.setHardlink(e.target.checked)); if (r.ok) { state = r.value; render(); } });
+document.getElementById('soloBtn').addEventListener('click', async () => {
+  if (!state || state.busy) return;
+  const on = !state.singleplayer;
+  view = 'servers';
+  state.busy = { server: SP, label: 'Preparing', pct: null };
+  render();
+  await act(bridge.setSolo(on));
+  await refresh();
+});
 document.getElementById('btnMin').addEventListener('click', () => bridge.win('min'));
 document.getElementById('btnClose').addEventListener('click', () => bridge.win('close'));
 document.getElementById('openLog').addEventListener('click', () => act(bridge.openLog()));

@@ -23,6 +23,9 @@ EVERY DAY
 - Open Vortex with the VORTEX buttons in Skyrim Servers, never directly.
   They open the right Vortex and swap the load order for you.
 - A red line means something landed in the wrong Skyrim folder; it says what to do.
+- To play plain singleplayer Skyrim, flip the Singleplayer switch at the top. It puts
+  your servers away and PLAY starts Skyrim from its own clean folder. Start it from
+  Skyrim Servers, not from Steam. Flip the switch off to bring your servers back.
 
 Settings and a log are kept in %APPDATA%\Skyrim Servers ("View log" in the app).
 

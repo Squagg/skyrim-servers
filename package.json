@@ -1,7 +1,7 @@
 {
   "name": "skyrim-servers",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Keeps Skyrim multiplayer RP servers in separate Skyrim installs so they never break each other",
   "license": "MIT",
   "author": "Squagg",

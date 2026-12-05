@@ -83,6 +83,12 @@ ipcMain.handle('play', wrap(async (id) => {
   if (launched && win) setTimeout(() => win.minimize(), 600);
   return launched;
 }));
+ipcMain.handle('play-solo', wrap(async () => {
+  const launched = await core.playSingleplayer();
+  if (launched && win) setTimeout(() => win.minimize(), 600);
+  return launched;
+}));
+ipcMain.handle('set-solo', wrap((on) => core.setSingleplayer(on)));
 ipcMain.handle('open-vortex', wrap((id) => core.openVortex(id)));
 ipcMain.handle('auto-setup', wrap(() => core.autoSetup()));
 ipcMain.handle('set-enabled', wrap((list) => core.setEnabled(list)));

@@ -5,6 +5,8 @@ contextBridge.exposeInMainWorld('api', {
   init: call('init'),
   state: call('state'),
   play: call('play'),
+  playSolo: call('play-solo'),
+  setSolo: call('set-solo'),
   openVortex: call('open-vortex'),
   autoSetup: call('auto-setup'),
   setEnabled: call('set-enabled'),

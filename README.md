@@ -41,6 +41,21 @@ of the servers you play, and [Vortex](https://www.nexusmods.com/about/vortex/) f
 4. From then on, use the **PLAY** and **VORTEX** buttons in Skyrim Servers instead of opening the
    launchers or Vortex directly.
 
+## Singleplayer mode
+
+Flip the **Singleplayer** switch in the title bar to put your servers away and play plain Skyrim:
+
+- server launchers and Vortex close, and your servers' load orders, INIs and saves are stored;
+- Singleplayer gets its own load order, INIs and saves, starting with your current display settings;
+- **PLAY** starts Skyrim from its own clean folder (`<drive>\Skyrim Singleplayer`, made the first time
+  the same way as a server's), so no server mods load. If you install SKSE there, PLAY uses
+  `skse64_loader.exe`. Steam is started if it isn't running;
+- **VORTEX** opens a separate Vortex for Singleplayer, so you can mod it without touching a server.
+
+Start Singleplayer from Skyrim Servers, not from Steam: Steam's Play button runs the Steam folder,
+which belongs to one of your servers. Turn the switch off (or press PLAY on a server) to bring your
+servers back.
+
 ## What setup does for you
 
 - Finds your Steam Skyrim, the server launchers and Vortex.

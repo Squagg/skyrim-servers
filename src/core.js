@@ -18,7 +18,12 @@ const { execFile, spawn } = require('child_process');
 const CATALOG = require('./servers');
 
 const APP_ID = '489830';
-const IDS = Object.keys(CATALOG);
+const IDS = Object.keys(CATALOG);           // servers only
+// Singleplayer works like one more Vortex server with no launcher: its own clean Skyrim folder, its
+// own load order/INIs/saves slot and its own Vortex. It is never one of the enabled servers.
+const SP = 'Singleplayer';
+CATALOG[SP] = { title: 'Singleplayer', mods: 'vortex', launcher: [], procs: [], configDirs: [] };
+const ALL = [...IDS, SP];
 const MARKER = '_skyrim_server_profile.txt';
 const GAME_PROCS = ['skyrimse.exe', 'skse64_loader.exe', 'skyrimselauncher.exe'];
 const VORTEX_PROCS = ['vortex.exe'];
@@ -85,8 +90,8 @@ function srv(id) {
   config.servers[id] = config.servers[id] || {};
   return config.servers[id];
 }
-const enabled = () => (config.enabled || []).filter((id) => CATALOG[id]);
-const othersOf = (id) => IDS.filter((x) => x !== id);
+const enabled = () => (config.enabled || []).filter((id) => IDS.includes(id));
+const othersOf = (id) => ALL.filter((x) => x !== id);
 
 // Older versions stored DaedricGame, GreymarchLauncher, ... at the top level.
 function migrateConfig() {
@@ -199,6 +204,10 @@ async function detectAll() {
       }
     }
   }
+  if (!gameOk(srv(SP).game)) {
+    const guess = defaultInstall(SP, steam);
+    if (gameOk(guess) && !IDS.some((o) => same(srv(o).game, guess))) srv(SP).game = guess;
+  }
   findVortex();
   if (!SERVER_OK(config.active)) config.active = so || enabled()[0] || null;
   saveConfig();
@@ -238,7 +247,7 @@ function switchProfiles(id) {
     if (owner === id) continue;
     let previous = null;
     if (isDir(p)) {
-      if (!owner) owner = config.active || steamOwner() || 'Unknown';
+      if (!owner) owner = config.active || steamOwner() || 'Original';
       previous = `${p} (${owner})`;
       if (lexists(previous)) throw new Error(`Can't put away the ${label} folder because "${previous}" already exists. Rename or remove one of them, then try again.`);
       try { fs.renameSync(p, previous); } catch {
@@ -517,7 +526,7 @@ function modsDetail(id, game) {
   // A separate-Vortex server's staging folder lives under its own data folder; anything else that
   // deployed here belongs to another server.
   const ownerOf = (stagingPath) => {
-    for (const o of enabled()) if (usesOwnVortex(o) && under(stagingPath, srv(o).vortexData || defaultVortexData(o))) return o;
+    for (const o of [...enabled(), SP]) if (usesOwnVortex(o) && under(stagingPath, srv(o).vortexData || defaultVortexData(o))) return o;
     return vortexOwner();
   };
   if (stg) {
@@ -530,11 +539,13 @@ function modsDetail(id, game) {
       if (usesOwnVortex(id)) {
         const data = srv(id).vortexData || defaultVortexData(id);
         const knows = vortexKnowsPath(data, game);
-        const steamGame = srv(steamOwner()).game;
+        const so = steamOwner();
+        const steamGame = so ? srv(so).game : null;
         if (knows === false && vortexKnowsPath(data, steamGame)) {
           return { text: 'Its Vortex is still set to the Steam Skyrim', level: 'bad' };
         }
       }
+      if (id === SP) return { text: 'None. Plain Skyrim', level: 'ok' };
       return { text: 'No Vortex deployment here yet', level: 'warn' };
     }
     let total = 0;
@@ -557,18 +568,20 @@ function modsDetail(id, game) {
 // Gives a server its own Skyrim folder: adopts an existing one at the default path, or makes a clean
 // copy of the Steam folder there. Returns the folder or null if cancelled.
 async function createInstall(id, { quiet = false } = {}) {
-  const steam = srv(steamOwner()).game || (await findSteamSkyrim());
+  const so = steamOwner();
+  const steam = (so && gameOk(srv(so).game) ? srv(so).game : null) || (await findSteamSkyrim());
   if (!gameOk(steam)) throw new Error('Steam\'s Skyrim Special Edition folder wasn\'t found. Install Skyrim SE through Steam first, or set the folder in the Launchers tab.');
   const dest = defaultInstall(id, steam);
   if (othersOf(id).some((o) => same(srv(o).game, dest))) throw new Error(`"${dest}" is already used by another server.`);
   if (gameOk(dest)) { srv(id).game = dest; saveConfig(); return dest; }
   if (isDir(dest) && fs.readdirSync(dest).length) {
-    throw new Error(`"${dest}" exists and isn't empty, so it wasn't overwritten. Rename it, or choose a folder for ${title(id)} in the Launchers tab.`);
+    throw new Error(`"${dest}" exists and isn't empty, so it wasn't overwritten. Rename it, or choose another folder for ${title(id)} with its gear button.`);
   }
   if (!quiet) {
     const need = copySize(steam, dest);
     const how = await ask(`Create ${title(id)}'s Skyrim folder`,
-      `${title(id)} gets its own clean copy of Skyrim, so it never touches another server's files.\n\n` +
+      (id === SP ? 'Singleplayer gets its own clean copy of Skyrim, so no server mods load in it and your servers\' files stay untouched.\n\n'
+        : `${title(id)} gets its own clean copy of Skyrim, so it never touches another server's files.\n\n`) +
       `From: ${steam}\nTo:   ${dest}\n\nOnly the unmodded game is copied (plus your RaceMenu presets). ` +
       (canHardlink(steam, dest) ? `The large game archives are linked instead of copied, so it needs about ${fmtGB(need)} of space.` : `This needs about ${fmtGB(need)} of space.`),
       [{ label: 'Cancel', value: null }, { label: 'Use another folder…', value: 'pick' }, { label: 'Create it', value: 'create', primary: true }]);
@@ -656,7 +669,7 @@ async function autoSetup() {
 // ------------------------------------------------------------------ actions
 
 async function setEnabled(list) {
-  const valid = list.filter((id) => CATALOG[id]);
+  const valid = list.filter((id) => IDS.includes(id));
   config.enabled = valid;
   if (!valid.includes(config.steamOwner)) config.steamOwner = valid[0] || null;
   if (!valid.includes(config.vortexOwner)) delete config.vortexOwner;
@@ -684,7 +697,7 @@ async function setSteamOwner(id) {
 }
 
 async function setVortexOwner(id) {
-  if (CATALOG[id].mods !== 'vortex') throw new Error(`${title(id)} doesn't use Vortex.`);
+  if (!IDS.includes(id) || CATALOG[id].mods !== 'vortex') throw new Error(`${CATALOG[id] ? title(id) : id} can't use the normal Vortex.`);
   config.vortexOwner = id;
   saveConfig();
   return getState();
@@ -704,8 +717,8 @@ async function changeGame(id) {
   const p = await H.pickFolder(`Select the Skyrim folder (with SkyrimSE.exe) for ${title(id)}`, srv(id).game || undefined);
   if (!p) return getState();
   if (!gameOk(p)) throw new Error(`SkyrimSE.exe isn't in "${p}".`);
-  const clash = othersOf(id).find((o) => enabled().includes(o) && same(srv(o).game, p));
-  if (clash) throw new Error(`That folder is already ${title(clash)}'s install. Each server needs its own.`);
+  const clash = othersOf(id).find((o) => (enabled().includes(o) || o === SP) && same(srv(o).game, p));
+  if (clash) throw new Error(`That folder is already ${clash === SP ? 'the Singleplayer' : `${title(clash)}'s`} install. Each one needs its own.`);
   srv(id).game = p;
   saveConfig();
   return getState();
@@ -739,12 +752,13 @@ async function openVortex(id) {
     if (!(await closeApps([...othersOf(id), 'vortex']))) return false;
 
     if (own && !(config.guided || {})[id]) {
+      const vo = vortexOwner();
       const ok = await confirm(`First time: ${title(id)}'s own Vortex`,
-        `A separate, empty Vortex opens now. It is used only for ${title(id)}, so your normal Vortex stays on ${title(vortexOwner())}.\n\n` +
+        `A separate, empty Vortex opens now. It is used only for ${title(id)}${vo ? `, so your normal Vortex stays on ${title(vo)}` : ''}.\n\n` +
         'Set it up BEFORE installing or deploying anything:\n' +
         '  1. Manage Skyrim Special Edition. It will probably find the Steam Skyrim; that belongs to another server.\n' +
         `  2. On the Games page, open the Skyrim SE card's "..." menu, choose the option to change or manually set the game folder, and pick:\n      ${srv(id).game}\n` +
-        `  3. Then install the ${title(id)} collection and click Deploy.\n\n` +
+        (id === SP ? '  3. Then install the mods you want and click Deploy.\n\n' : `  3. Then install the ${title(id)} collection and click Deploy.\n\n`) +
         'If it deploys while still pointed at the Steam folder, its mods land in another server\'s Skyrim. The Mods line here turns red if that happens.',
         'Open Vortex');
       if (!ok) return false;
@@ -817,6 +831,7 @@ async function play(id) {
 
     setBusy(id, 'Switching load order', null);
     switchProfiles(id);
+    if (config.singleplayer) { config.singleplayer = false; saveConfig(); }
     setBusy(id, 'Starting launcher', null);
     const child = spawn(exe, [], { cwd: path.dirname(exe), detached: true, stdio: 'ignore' });
     child.on('error', (e) => log(`Launch error: ${e.message}`));
@@ -837,11 +852,116 @@ async function play(id) {
   }
 }
 
+// ------------------------------------------------------------------ singleplayer
+
+const soloExe = (game) => {
+  const skse = path.join(game, 'skse64_loader.exe');
+  return isFile(skse) ? skse : path.join(game, 'SkyrimSE.exe');
+};
+
+async function steamExe() {
+  const r = await run('reg', ['query', 'HKCU\\Software\\Valve\\Steam', '/v', 'SteamExe']);
+  const m = /SteamExe\s+REG_SZ\s+(.+)/i.exec(r.stdout);
+  return m ? m[1].trim().replace(/\//g, '\\') : null;
+}
+
+// SkyrimSE.exe started outside Steam's folder still needs the Steam client running.
+async function ensureSteam() {
+  const up = async () => (await runningImages()).some((i) => i.toLowerCase() === 'steam.exe');
+  if (await up()) return true;
+  const exe = await steamExe();
+  if (!isFile(exe)) return false;
+  spawn(exe, ['-silent'], { detached: true, stdio: 'ignore' }).on('error', (e) => log(`Steam start: ${e.message}`)).unref();
+  for (let i = 0; i < 60; i++) {
+    await sleep(500);
+    if (await up()) { await sleep(6000); return true; } // give it time to sign in
+  }
+  return false;
+}
+
+// Puts every server away (launchers and Vortex closed, their load orders/INIs/saves stored) and
+// swaps in Singleplayer's own slot, or brings the last server's slot back.
+async function setSingleplayer(on) {
+  on = !!on;
+  if (!!config.singleplayer === on) return getState();
+  if (busy) throw new Error('Something is already in progress.');
+  if ((await running(['game'])).size) throw new Error('Skyrim is still running. Close it first.');
+  if (on && !config.soloExplained) {
+    const so = steamOwner();
+    const ok = await confirm('Singleplayer mode',
+      'This puts your servers away until you turn it off again:\n\n' +
+      '  - Server launchers and Vortex close.\n' +
+      '  - Your servers\' load orders, INIs and saves are stored, and Singleplayer gets its own.\n' +
+      '  - PLAY starts plain Skyrim from its own clean folder, so no server mods load.\n\n' +
+      'Your servers\' files aren\'t changed.' +
+      (so ? ` Start Singleplayer from here and not from Steam: Steam's Play button starts the Steam folder, which holds ${title(so)}'s mods.` : ''),
+      'Turn it on');
+    if (!ok) return getState();
+    config.soloExplained = true;
+  }
+  busy = { server: SP, label: 'Preparing', pct: null };
+  try {
+    setBusy(SP, on ? 'Closing server launchers and Vortex' : 'Closing Vortex', null);
+    if (!(await closeApps(on ? [...IDS, 'vortex'] : ['vortex']))) return getState();
+    setBusy(SP, on ? 'Putting your servers away' : 'Bringing your servers back', null);
+    if (on) {
+      if (IDS.includes(config.active)) config.lastServer = config.active;
+      initProfiles();
+      switchProfiles(SP);
+    } else {
+      const back = enabled().includes(config.lastServer) ? config.lastServer : steamOwner();
+      if (back) switchProfiles(back);
+      else if (profileFolders().every(([, p]) => isDir(`${p} (Original)`))) switchProfiles('Original');
+    }
+    config.singleplayer = on;
+    saveConfig();
+    log(`Singleplayer mode ${on ? 'on' : 'off'}`);
+    return getState();
+  } finally {
+    setBusy(null);
+  }
+}
+
+async function playSingleplayer() {
+  if (busy) throw new Error('Something is already in progress.');
+  busy = { server: SP, label: 'Preparing', pct: null };
+  try {
+    if ((await running(['game'])).size) throw new Error('Skyrim is still running. Close it first.');
+    await detectAll();
+    const groups = [...IDS];
+    if (config.active !== SP) groups.push('vortex');
+    setBusy(SP, 'Closing apps', null);
+    if (!(await closeApps(groups))) return false;
+    if (!gameOk(srv(SP).game)) {
+      if (!(await createInstall(SP))) return false;
+    }
+    const game = srv(SP).game;
+    ensureSteamAppId(game);
+    setBusy(SP, 'Switching load order', null);
+    if (config.active !== SP && IDS.includes(config.active)) config.lastServer = config.active;
+    switchProfiles(SP);
+    config.singleplayer = true;
+    saveConfig();
+    setBusy(SP, 'Starting Steam', null);
+    if (!(await ensureSteam())) throw new Error('Steam isn\'t running and couldn\'t be started. Start Steam, then press Play again.');
+    const exe = soloExe(game);
+    setBusy(SP, 'Starting Skyrim', null);
+    const child = spawn(exe, [], { cwd: game, detached: true, stdio: 'ignore' });
+    child.on('error', (e) => log(`Singleplayer launch error: ${e.message}`));
+    child.unref();
+    log(`Launched Singleplayer: ${exe}`);
+    return true;
+  } finally {
+    setBusy(null);
+  }
+}
+
 function getState() {
   const s = {
     active: config.active || null, busy, version: H.version, catalog: {},
     enabled: enabled(), steamOwner: steamOwner(), vortexOwner: vortexOwner(),
     hardlink: config.hardlink !== false, firstRun: !config.enabled, vortexFound: !!findVortex(), servers: {},
+    singleplayer: !!config.singleplayer, SP,
   };
   for (const id of IDS) s.catalog[id] = { title: title(id), mods: CATALOG[id].mods };
   for (const id of IDS) {
@@ -866,6 +986,15 @@ function getState() {
     }
     s.servers[id] = st;
   }
+  const g = srv(SP).game || null;
+  s.catalog[SP] = { title: title(SP), mods: 'vortex' };
+  s.servers[SP] = {
+    game: g, gameOk: gameOk(g),
+    launcher: gameOk(g) ? soloExe(g) : null, launcherOk: gameOk(g), launcherName: gameOk(g) ? path.basename(soloExe(g)) : null,
+    hasProfile: s.active === SP || storedProfile(SP),
+    mods: modsDetail(SP, g),
+    vortex: `Own Vortex: ${srv(SP).vortexData || defaultVortexData(SP)}`, ownVortex: true,
+  };
   return s;
 }
 
@@ -875,7 +1004,7 @@ async function init() {
 }
 
 module.exports = {
-  setup, init, getState, play, openVortex, autoSetup, createInstall,
+  setup, init, getState, play, openVortex, autoSetup, createInstall, setSingleplayer, playSingleplayer,
   setEnabled, setSteamOwner, setVortexOwner, setHardlink, changeLauncher, changeGame, openGameFolder,
   log, logPath, _test: { planCopy, copyBaseGame, switchProfiles, initProfiles, modsDetail, vortexKnowsPath, migrateConfig, get config() { return config; } },
 };
